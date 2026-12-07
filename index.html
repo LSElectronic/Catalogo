@@ -69,51 +69,42 @@
             btn.classList.add('active');
             filtrar();
         }
-
         function formatoPesoCatalogo(valor) {
             return "$ " + Math.round(Number(valor) || 0).toLocaleString("es-AR");
         }
-
         function redondearCat(valor) {
             return Math.round((Number(valor) || 0) / 100) * 100;
         }
-
         function filtrar() {
             const txt = document.getElementById('q').value.toLowerCase().trim();
             const grid = document.getElementById('grid');
             grid.innerHTML = '';
-
             const lista = PRODUCTOS.filter(p => {
                 if (p.stock <= 0) return false;
                 if (catActual !== "Todas" && p.categoria !== catActual) return false;
                 if (txt && !(p.nombre + " " + p.descripcion + " " + p.categoria).toLowerCase().includes(txt)) return false;
                 return true;
             });
-
             if (lista.length === 0) {
                 grid.innerHTML = '<div class="empty">No se encontraron productos disponibles con ese filtro.</div>';
                 return;
             }
-
             lista.forEach(p => {
                 const stockTxt = p.stock > 5 ? "En stock" : p.stock + (p.stock === 1 ? " disponible" : " disponibles");
                 const stockClass = p.stock > 5 ? "stock-ok" : "stock-low";
                 const imgTag = p.foto ? '<img src="' + p.foto + '" alt="' + p.nombre + '">' : '<span class="sin-foto">Sin imagen</span>';
                 const condClass = p.condicion === "Usado" ? "usado" : "nuevo";
-
                 const precioLista = redondearCat(p.precio);
                 const precioEf = redondearCat(precioLista * (1 - FIN.descEf / 100));
                 const cuota3 = redondearCat((precioLista * (1 + FIN.rec3 / 100)) / 3);
                 const cuota6 = redondearCat((precioLista * (1 + FIN.rec6 / 100)) / 6);
                 const cuota12 = redondearCat((precioLista * (1 + FIN.rec12 / 100)) / 12);
-
                 const txtLista = formatoPesoCatalogo(precioLista);
                 const txtEf = formatoPesoCatalogo(precioEf);
                 const txtC3 = formatoPesoCatalogo(cuota3);
                 const txtC6 = formatoPesoCatalogo(cuota6);
                 const txtC12 = formatoPesoCatalogo(cuota12);
                 const badgeDesc = FIN.descEf > 0 ? '🔥 Promo Efectivo / Transf. (' + FIN.descEf + '% OFF)' : '💵 Efectivo / Transferencia';
-
                 const card = document.createElement('div');
                 card.className = 'card';
                 card.innerHTML = '<div class="img-wrap">' + imgTag + '<span class="badge-cond ' + condClass + '">' + p.condicion + '</span></div>' +
@@ -134,14 +125,12 @@
                         '<div class="meta-stock"><span class="' + stockClass + '">' + stockTxt + '</span></div>' +
                         '<button type="button" class="btn-wsp">💬 Consultar por WhatsApp</button>' +
                     '</div>';
-
                 card.querySelector('.btn-wsp').onclick = function() {
                     const msg = encodeURIComponent("Hola! Quiero consultar por: " + p.nombre + " (Efectivo: " + txtEf + " / Lista: " + txtLista + ")");
                     const base = "https:" + "//" + "api." + "whatsapp" + ".com/send";
                     const destino = TEL_WSP ? base + "?phone=" + TEL_WSP + "&text=" + msg : base + "?text=" + msg;
                     window.open(destino, "_blank");
                 };
-
                 grid.appendChild(card);
             });
         }
